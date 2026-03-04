@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Automotive | BI Executivo v6.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #060a10;
+            --bg-panel: #0b1018;
+            --bg-card: #0f1520;
+            --bg-hover: #141c2a;
+            --border: rgba(255,255,255,0.07);
+            --border-glow: rgba(56, 189, 248, 0.25);
+            --text-primary: #e8edf5;
+            --text-secondary: #6b7d96;
+            --text-muted: #3d4e63;
+            --accent-blue: #38bdf8;
+            --accent-cyan: #06b6d4;
+            --accent-red: #f43f5e;
+            --accent-amber: #fbbf24;
+            --accent-green: #34d399;
+            --accent-purple: #a78bfa;
+            --font-display: 'Syne', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background grid texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(56,189,248,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56,189,248,0.015) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== LAYOUT ===== */
+        .layout { display: flex; height: 100vh; position: relative; z-index: 1; }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-logo {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-mark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 20px rgba(14,165,233,0.3);
+            flex-shrink: 0;
+        }
+
+        .logo-text h1 {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text-primary);
+        }
+
+        .logo-text span {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .data-source-badge {
+            margin: 12px 20px 0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .badge-live {
+            background: rgba(52, 211, 153, 0.08);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            color: var(--accent-green);
+        }
+
+        .badge-offline {
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            color: var(--accent-amber);
+        }
+
+        .badge-loading {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: var(--accent-blue);
+        }
+
+        .dot-pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .nav-section-label {
+            padding: 16px 20px 6px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            margin-bottom: 2px;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .nav-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .last-sync {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* ===== MAIN ===== */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        .topbar {
+            height: 60px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            flex-shrink: 0;
+        }
+
+        .topbar-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+            color: white;
+            box-shadow: 0 0 15px rgba(14,165,233,0.2);
+        }
+
+        .btn-primary:hover { box-shadow: 0 0 25px rgba(14,165,233,0.35); transform: translateY(-1px); }
+
+        .btn-ghost {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.15); }
+
+        .btn-danger {
+            background: rgba(244,63,94,0.1);
+            color: var(--accent-red);
+            border: 1px solid rgba(244,63,94,0.2);
+        }
+
+        .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .card:hover { border-color: rgba(255,255,255,0.1); }
+
+        /* ===== GRID ===== */
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+        /* ===== KPI CARDS ===== */
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .kpi-card:hover { transform: translateY(-2px); }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .kpi-red::before { background: linear-gradient(90deg, var(--accent-red), transparent); }
+        .kpi-amber::before { background: linear-gradient(90deg, var(--accent-amber), transparent); }
+        .kpi-blue::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+        .kpi-green::before { background: linear-gradient(90deg, var(--accent-green), transparent); }
+
+        .kpi-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .kpi-sub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ===== ALERT BOX ===== */
+        .alert {
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: rgba(56,189,248,0.05);
+            border: 1px solid rgba(56,189,248,0.15);
+        }
+
+        .alert-danger {
+            background: rgba(244,63,94,0.05);
+            border: 1px solid rgba(244,63,94,0.15);
+        }
+
+        .alert-warning {
+            background: rgba(251,191,36,0.05);
+            border: 1px solid rgba(251,191,36,0.15);
+        }
+
+        .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+        .alert-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .alert-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+        /* ===== TABLE ===== */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: rgba(0,0,0,0.3); }
+        th {
+            padding: 10px 14px;
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        th.sortable { cursor: pointer; }
+        th.sortable:hover { color: var(--text-primary); }
+        td {
+            padding: 10px 14px;
+            font-size: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+        }
+        tr:hover td { background: var(--bg-hover); color: var(--text-primary); }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-critical { background: rgba(244,63,94,0.12); color: var(--accent-red); border: 1px solid rgba(244,63,94,0.2); }
+        .badge-warn { background: rgba(251,191,36,0.12); color: var(--accent-amber); border: 1px solid rgba(251,191,36,0.2); }
+        .badge-ok { background: rgba(56,189,248,0.1); color: var(--accent-blue); border: 1px solid rgba(56,189,248,0.15); }
+        .badge-nd { background: rgba(167,139,250,0.12); color: var(--accent-purple); border: 1px solid rgba(167,139,250,0.2); }
+
+        /* ===== CHART PANEL ===== */
+        .chart-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chart-sub {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chart-tag {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        /* ===== BLING CONFIG ===== */
+        .config-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .config-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .config-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        .form-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus { border-color: var(--accent-blue); }
+        .form-input::placeholder { color: var(--text-muted); }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: rgba(56,189,248,0.3);
+            background: rgba(56,189,248,0.03);
+        }
+
+        .upload-zone.drag-over {
+            border-color: var(--accent-blue);
+            background: rgba(56,189,248,0.05);
+        }
+
+        .upload-icon { font-size: 32px; margin-bottom: 10px; }
+        .upload-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .upload-sub { font-size: 11px; color: var(--text-muted); }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-row { margin-bottom: 14px; }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+        .progress-bar-track { height: 6px; background: var(--bg-panel); border-radius: 3px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .section-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+
+        /* ===== ROADMAP ===== */
+        .phase-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .phase-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .phase-header:hover { background: var(--bg-hover); }
+
+        .phase-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+        }
+
+        .phase-title { font-size: 14px; font-weight: 700; }
+        .phase-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+        .phase-body {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            background: rgba(0,0,0,0.2);
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            display: none;
+        }
+
+        .phase-tags { display: flex; gap: 8px; margin-top: 12px; }
+
+        .tag {
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+
+        /* ===== SCENARIO CARDS ===== */
+        .scenario-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+        }
+
+        .scenario-card:hover { transform: translateY(-3px); }
+        .scenario-card.featured { border-color: rgba(56,189,248,0.25); box-shadow: 0 0 30px rgba(56,189,248,0.06); }
+
+        .scenario-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .scenario-desc { font-size: 11px; color: var(--text-muted); margin-bottom: 20px; flex: 1; }
+        .scenario-pct { font-size: 36px; font-weight: 800; margin-bottom: 6px; }
+        .scenario-value { font-family: var(--font-mono); font-size: 11px; color: var(--accent-green); }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+        /* ===== LOADING ===== */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(56,189,248,0.2);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+
+        /* ===== SEARCH ===== */
+        .search-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            outline: none;
+            flex: 1;
+        }
+
+        .search-input:focus { border-color: var(--accent-blue); }
+        .search-input::placeholder { color: var(--text-muted); }
+
+        .count-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 4px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* ===== TEAM CARDS ===== */
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .team-card.featured {
+            border-color: rgba(52,211,153,0.2);
+            background: rgba(52,211,153,0.02);
+        }
+
+        /* ===== BLING TAB ===== */
+        .bling-feature {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            transition: border-color 0.2s;
+        }
+
+        .bling-feature:hover { border-color: rgba(255,255,255,0.12); }
+        .bling-feature-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+        .bling-feature-text { font-size: 11px; color: var(--text-secondary); line-height: 1.7; }
+
+        /* ===== TOOLTIPS ===== */
+        .tooltip-wrap { position: relative; }
+        
+        /* ===== MD FLEX ===== */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .mt-1 { margin-top: 4px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .font-mono { font-family: var(--font-mono); }
+        .text-red { color: var(--accent-red); }
+        .text-amber { color: var(--accent-amber); }
+        .text-blue { color: var(--accent-blue); }
+        .text-green { color: var(--accent-green); }
+        .text-purple { color: var(--accent-purple); }
+        .text-muted { color: var(--text-muted); }
+        .text-sm { font-size: 12px; }
+        .text-xs { font-size: 10px; font-family: var(--font-mono); }
+        .font-bold { font-weight: 700; }
+        .space-y > * + * { margin-top: 12px; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1100px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-mark">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">
+                    <h1>Universal Automotive</h1>
+                    <span>BI Executivo v6.0</span>
+                </div>
+            </div>
+            <div id="sourceBadge" class="data-source-badge badge-offline" onclick="switchToTab('config')">
+                <span class="dot-pulse"></span>
+                <span id="sourceBadgeText">Sem dados — Configurar</span>
+            </div>
+        </div>
+
+        <nav>
+            <div class="nav-section-label">Diagnóstico</div>
+            <button class="nav-item active" onclick="switchToTab('dashboard', this)">
+                <span class="nav-icon">📊</span> Visão Executiva
+            </button>
+            <button class="nav-item" onclick="switchToTab('nd', this)">
+                <span class="nav-icon">⚠️</span> Crise de Dados (ND)
+            </button>
+            <button class="nav-item" onclick="switchToTab('matrix', this)">
+                <span class="nav-icon">🗂️</span> Matriz de Devoluções
+            </button>
+
+            <div class="nav-section-label" style="margin-top:12px;">Operação</div>
+            <button class="nav-item" onclick="switchToTab('volume', this)">
+                <span class="nav-icon">🚚</span> Volume & Capacidade
+            </button>
+            <button class="nav-item" onclick="switchToTab('team', this)">
+                <span class="nav-icon">👥</span> Estrutura de Equipe
+            </button>
+            <button class="nav-item" onclick="switchToTab('bling', this)">
+                <span class="nav-icon">🔌</span> Inteligência Bling
+            </button>
+
+            <div class="nav-section-label" style="margin-top:12px;">Decisão</div>
+            <button class="nav-item" onclick="switchToTab('roadmap', this)">
+                <span class="nav-icon">🗺️</span> Roadmap
+            </button>
+            <button class="nav-item" onclick="switchToTab('financeiro', this)">
+                <span class="nav-icon">💰</span> Custos & ROI
+            </button>
+
+            <div class="nav-section-label" style="margin-top:12px;">Sistema</div>
+            <button class="nav-item" onclick="switchToTab('config', this)">
+                <span class="nav-icon">⚙️</span> Configurar Fonte de Dados
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="last-sync" id="lastSync">Aguardando sincronização...</div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <header class="topbar">
+            <span class="topbar-title" id="pageTitle">Visão Executiva Geral</span>
+            <div class="topbar-actions">
+                <button class="btn btn-ghost" onclick="refreshData()" id="refreshBtn">
+                    🔄 Atualizar
+                </button>
+                <button class="btn btn-ghost" onclick="switchToTab('config')">
+                    ⚙️ Fonte de Dados
+                </button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- ===== TAB: DASHBOARD ===== -->
+            <div id="tab-dashboard" class="tab-content active">
+
+                <div class="alert alert-info mb-4" id="synopsisBox">
+                    <span class="alert-icon" style="color:var(--accent-blue)">ℹ️</span>
+                    <div>
+                        <div class="alert-title" style="color:var(--accent-blue)">Síntese do Cenário Atual</div>
+                        <div class="alert-text" id="synopsisText">Carregue dados via API do Bling ou CSV para gerar a síntese automática.</div>
+                    </div>
+                </div>
+
+                <div class="grid-4 mb-6">
+                    <div class="kpi-card kpi-red">
+                        <div class="kpi-label">Prejuízo Base Auditada</div>
+                        <div class="kpi-value">R$ <span id="kpiLoss">—</span></div>
+                        <div class="kpi-sub"><span id="kpiCount" class="text-red font-bold">—</span> itens rastreáveis</div>
+                    </div>
+                    <div class="kpi-card kpi-amber">
+                        <div class="kpi-label">Valor Obscurecido (ND/Genérico)</div>
+                        <div class="kpi-value" style="color:var(--accent-amber)">R$ <span id="kpiNd">—</span></div>
+                        <div class="kpi-sub"><span class="text-amber font-bold">Risco Crítico</span> — SKUs sem padrão</div>
+                    </div>
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-label">Ticket Médio da Devolução</div>
+                        <div class="kpi-value">R$ <span id="kpiTicket">—</span></div>
+                        <div class="kpi-sub">Custo médio por erro logístico</div>
+                    </div>
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-label">Taxa de Sobrecarga (Segunda)</div>
+                        <div class="kpi-value" style="color:var(--accent-green)"><span id="kpiOverload">225</span><span style="font-size:14px;color:var(--text-muted)">%</span></div>
+                        <div class="kpi-sub">Cap: 200/dia · Demanda: ~450</div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mb-6">
+                    <div class="chart-panel">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">🥧 Composição Real do Prejuízo</div>
+                                <div class="chart-sub">Por categoria — base saneada</div>
+                            </div>
+                            <span class="chart-tag">Base Validada</span>
+                        </div>
+                        <div style="height:260px;position:relative;">
+                            <canvas id="chartDonut"></canvas>
+                            <div id="donutEmpty" class="empty-state" style="display:none;">
+                                <div class="icon">📂</div>
+                                <div>Carregue dados para exibir</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-panel">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">📊 Top 10 SKUs Críticos (Curva A)</div>
+                                <div class="chart-sub">Maior impacto financeiro</div>
+                            </div>
+                        </div>
+                        <div style="height:260px;position:relative;">
+                            <canvas id="chartTopSkus"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: ND ===== -->
+            <div id="tab-nd" class="tab-content">
+                <div class="alert alert-danger mb-4">
+                    <span class="alert-icon">🚨</span>
+                    <div>
+                        <div class="alert-title" style="color:var(--accent-red)">O Paradoxo do "ND" e SKUs Variáveis</div>
+                        <div class="alert-text">Itens como <strong>"Borracha", "Óculos", "Máscara" e "Corrente"</strong> aparecem com SKU "ND" ou cadastros genéricos. Como possuem variação de preço por modelo/cliente, o sistema registra apenas o nome genérico — impossibilitando rastreabilidade. SKUs detectados automaticamente na importação.</div>
+                    </div>
+                </div>
+
+                <div class="grid-3 mb-6">
+                    <div class="card" style="padding:18px;border-top:2px solid var(--accent-red);">
+                        <div class="font-bold mb-4 flex gap-2 items-center"><span>🎯</span> Impacto na Inteligência</div>
+                        <div class="text-sm" style="color:var(--text-secondary);line-height:1.7;">Sem SKU exato, o BI não cruza item devolvido com custo de aquisição ou fornecedor. Métrica de margem por categoria fica corrompida. Não sabemos <em>qual</em> borracha gera problema.</div>
+                    </div>
+                    <div class="card" style="padding:18px;border-top:2px solid var(--accent-amber);">
+                        <div class="font-bold mb-4 flex gap-2 items-center"><span>📦</span> Risco Operacional</div>
+                        <div class="text-sm" style="color:var(--text-secondary);line-height:1.7;">No momento do picking, o operador lê "Borracha" e confia na memória visual. A chance de enviar o modelo 2018 para o cliente do modelo 2021 salta de 2% para <strong style="color:var(--accent-red)">35%</strong>.</div>
+                    </div>
+                    <div class="card" style="padding:18px;border-top:2px solid var(--accent-blue);">
+                        <div class="font-bold mb-4 flex gap-2 items-center"><span>💸</span> Impacto Financeiro</div>
+                        <div class="text-sm" style="color:var(--text-secondary);line-height:1.7;">Estoque fantasma. O Bling dá baixa no genérico, mas o físico específico não bate. Gera recompra desnecessária de itens que já estão na prateleira, travando capital de giro.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="padding:16px 18px;border-bottom:1px solid var(--border);font-weight:700;font-size:13px;">
+                        📋 Registros em Quarentena <span class="badge badge-nd" id="ndCount" style="margin-left:8px;">0 itens</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>SKU Registrado</th>
+                                    <th>Descrição</th>
+                                    <th style="text-align:center;">Qtd</th>
+                                    <th>Valor</th>
+                                    <th>Problema Raiz</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ndTableBody">
+                                <tr><td colspan="6" class="empty-state">Carregue dados para preencher a quarentena.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: MATRIX ===== -->
+            <div id="tab-matrix" class="tab-content">
+                <div class="search-row">
+                    <input class="search-input" id="searchSku" placeholder="Buscar por SKU ou categoria..." oninput="renderMatrix()">
+                    <button class="btn btn-ghost" onclick="renderMatrix()">🔄 Filtrar</button>
+                    <span class="count-badge">Total: <span id="matrixCount">—</span> SKUs</span>
+                </div>
+                <div class="card">
+                    <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="sortable" onclick="sortMatrix('sku')">SKU ↕</th>
+                                    <th>Descrição</th>
+                                    <th class="sortable" onclick="sortMatrix('date')">Data ↕</th>
+                                    <th>Categoria</th>
+                                    <th style="text-align:center;">Qtd</th>
+                                    <th class="sortable" onclick="sortMatrix('value')">Impacto (R$) ↕</th>
+                                    <th>Gravidade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrixBody">
+                                <tr><td colspan="7" class="empty-state">Nenhum dado carregado ainda.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: VOLUME ===== -->
+            <div id="tab-volume" class="tab-content">
+                <div class="grid-2">
+                    <div class="chart-panel">
+                        <div class="chart-header">
+                            <div>
+                                <div class="chart-title">📈 Comportamento de Demanda Semanal</div>
+                                <div class="chart-sub">Acúmulo de fim de semana gera colapso processual na segunda</div>
+                            </div>
+                        </div>
+                        <div style="height:240px;">
+                            <canvas id="chartVolume"></canvas>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:16px;">
+                        <div class="card" style="padding:20px;border-top:2px solid var(--accent-green);">
+                            <div class="text-xs mb-4" style="color:var(--text-muted);">Análise de Gargalo Logístico</div>
+                            <div class="progress-row">
+                                <div class="progress-header">
+                                    <span class="text-sm">Capacidade Ideal (2 pessoas)</span>
+                                    <span class="font-mono text-green font-bold">200 ped/dia</span>
+                                </div>
+                                <div class="progress-bar-track">
+                                    <div class="progress-bar-fill" style="width:100%;background:var(--accent-green);"></div>
+                                </div>
+                            </div>
+                            <div class="progress-row">
+                                <div class="progress-header">
+                                    <span class="text-sm">Demanda Real Segunda-feira</span>
+                                    <span class="font-mono text-red font-bold">~450 ped/dia</span>
+                                </div>
+                                <div class="progress-bar-track">
+                                    <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;">
+                                        <div style="background:var(--accent-green);width:44%;"></div>
+                                        <div style="background:var(--accent-red);width:56%;animation:pulse 2s infinite;"></div>
+                                    </div>
+                                </div>
+                                <div style="font-family:var(--font-mono);font-size:9px;color:var(--accent-red);margin-top:4px;">Déficit de 250 pedidos. Pressão gera erro de separação.</div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="padding:20px;background:rgba(56,189,248,0.03);border-color:rgba(56,189,248,0.12);">
+                            <div class="font-bold text-blue flex gap-2 items-center mb-2"><span>💡</span> Diagnóstico Executivo</div>
+                            <div class="text-sm" style="color:var(--text-secondary);line-height:1.7;">A equipe de 2 pessoas precisa bipar, embalar e gerar nota de 1 pedido a cada <strong style="color:var(--accent-amber)">1,2 min</strong> ininterruptamente na segunda. Isso é humanamente inviável com precisão — a pressa ignora o SKU e foca em volume, causando devoluções nas quartas e quintas.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: TEAM ===== -->
+            <div id="tab-team" class="tab-content">
+                <div class="section-title">Arquitetura Organizacional & Escala</div>
+                <div class="section-sub">Diagnóstico atual e proposta de intervenção cirúrgica</div>
+
+                <div class="grid-2">
+                    <div class="team-card">
+                        <div class="badge badge-warn" style="margin-bottom:14px;">Cenário Atual</div>
+                        <div style="font-size:28px;font-weight:800;margin-bottom:16px;">4 Colaboradores</div>
+                        <div class="card" style="padding:14px;margin-bottom:10px;">
+                            <div class="font-bold text-amber flex gap-2 items-center mb-2">📦 2 — Logística Operacional</div>
+                            <ul style="font-size:11px;color:var(--text-secondary);list-style:disc;padding-left:16px;line-height:1.8;">
+                                <li>Recebimento, picking, packing, faturamento.</li>
+                                <li>Produtividade: 100 ped/dia/pessoa (Adequado).</li>
+                                <li><span class="text-red font-bold">Problema:</span> Colapso às segundas e pós-feriados.</li>
+                            </ul>
+                        </div>
+                        <div class="card" style="padding:14px;">
+                            <div class="font-bold text-blue flex gap-2 items-center mb-2">🎧 2 — Administrativo / SAC</div>
+                            <ul style="font-size:11px;color:var(--text-secondary);list-style:disc;padding-left:16px;line-height:1.8;">
+                                <li>Atendimento a reclamações, cadastro, anúncios.</li>
+                                <li><span class="text-red font-bold">Problema:</span> 40% do tempo apagando incêndios das devoluções.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="team-card featured">
+                        <div class="badge" style="background:rgba(52,211,153,0.1);color:var(--accent-green);border:1px solid rgba(52,211,153,0.2);margin-bottom:14px;">Intervenção Proposta</div>
+                        <div style="font-size:28px;font-weight:800;margin-bottom:16px;">+2 Contratações</div>
+                        <div class="card" style="padding:14px;margin-bottom:10px;border-color:rgba(52,211,153,0.15);">
+                            <div class="font-bold text-green flex gap-2 items-center mb-2">🔍 1 — Analista de Triagem e Qualidade</div>
+                            <div style="font-size:11px;color:var(--text-secondary);line-height:1.7;"><strong>Função:</strong> Conferência final pré-expedição. Não separa, apenas audita (bipa o produto contra a nota). <span style="color:var(--accent-green)">Elimina 90% das devoluções por "produto errado".</span></div>
+                        </div>
+                        <div class="card" style="padding:14px;border-color:rgba(52,211,153,0.15);">
+                            <div class="font-bold text-green flex gap-2 items-center mb-2">🗄️ 1 — Analista de Cadastro/PCP</div>
+                            <div style="font-size:11px;color:var(--text-secondary);line-height:1.7;"><strong>Função:</strong> Padronização absoluta de SKUs. Fim do "ND". Atualização de fotos técnicas nos anúncios para evitar erro de compra.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: BLING ===== -->
+            <div id="tab-bling" class="tab-content">
+                <div class="alert alert-info mb-6">
+                    <span class="alert-icon" style="color:var(--accent-blue)">🔌</span>
+                    <div>
+                        <div class="alert-title" style="color:var(--accent-blue)">O Bling como Motor de Inteligência</div>
+                        <div class="alert-text">Atualmente o Bling está sendo usado como "máquina de escrever notas". A inteligência real acontece quando usamos o ERP para <strong>prever o erro antes do produto entrar na caixa</strong>. Configure a integração na aba Fonte de Dados.</div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mb-6">
+                    <div class="bling-feature">
+                        <div class="bling-feature-title">📉 1. Relatórios de Margem Negativa</div>
+                        <div class="bling-feature-text">Ative o módulo de custos. Ao cadastrar o SKU com o Custo Líquido exato, o sistema avisará se a venda em Marketplaces (com taxa de comissão) gerou prejuízo.</div>
+                    </div>
+                    <div class="bling-feature">
+                        <div class="bling-feature-title">📷 2. Check de Expedição (Bipagem)</div>
+                        <div class="bling-feature-text">Não permita a impressão da etiqueta ZPL sem a leitura do EAN/SKU correspondente. Corta 100% dos erros humanos de envio (lado errado, cor errada).</div>
+                    </div>
+                    <div class="bling-feature">
+                        <div class="bling-feature-title">📊 3. Curva ABC Dinâmica</div>
+                        <div class="bling-feature-text">Extraia a Curva ABC semanalmente. Compare "Top Vendas" com "Top Devoluções" deste BI. Se um item está em ambas as curvas A, o problema é o <strong>anúncio</strong>, não a peça.</div>
+                    </div>
+                    <div class="bling-feature">
+                        <div class="bling-feature-title">🚫 4. Bloqueio de SKU Fantasma</div>
+                        <div class="bling-feature-text">Trave a emissão de vendas para produtos sem EAN/SKU mapeado. Isso força a equipe de cadastro a criar as variações corretas — eliminando o "ND".</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:20px;">
+                    <div class="font-bold mb-2">🔑 Status da Integração com a API Bling</div>
+                    <div id="blingStatus" class="text-sm" style="color:var(--text-muted);">Token não configurado. Vá em <strong>Configurar Fonte de Dados</strong> para conectar.</div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: ROADMAP ===== -->
+            <div id="tab-roadmap" class="tab-content">
+                <div class="section-title">Roadmap de Implementação</div>
+                <div class="section-sub">Cronograma estratégico baseado em ROI rápido e mitigação imediata de riscos.</div>
+
+                <div class="space-y">
+                    <div class="phase-card">
+                        <div class="phase-header" onclick="togglePhase('f1')">
+                            <div style="display:flex;align-items:center;gap:14px;">
+                                <div class="phase-badge" style="background:rgba(244,63,94,0.12);color:var(--accent-red);">F1</div>
+                                <div>
+                                    <div class="phase-title">Estancamento da Sangria</div>
+                                    <div class="phase-sub">Padronização de Cadastro e Fim do SKU "ND"</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:20px;">
+                                <span class="text-xs text-muted">Prazo: 15 Dias</span>
+                                <span id="arrow-f1">▼</span>
+                            </div>
+                        </div>
+                        <div class="phase-body" id="body-f1">
+                            <strong>Ação:</strong> Auditoria completa no Bling. Todos os itens genéricos (Borrachas, Óculos, etc.) recebem SKUs únicos atrelados às suas variações específicas.
+                            <div class="phase-tags">
+                                <span class="tag" style="background:var(--bg-panel);color:var(--text-muted);">Custo: R$ 0 (Tempo Interno)</span>
+                                <span class="tag" style="background:rgba(52,211,153,0.08);color:var(--accent-green);border:1px solid rgba(52,211,153,0.15);">Impacto: Rastreabilidade 100%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="phase-card">
+                        <div class="phase-header" onclick="togglePhase('f2')">
+                            <div style="display:flex;align-items:center;gap:14px;">
+                                <div class="phase-badge" style="background:rgba(251,191,36,0.12);color:var(--accent-amber);">F2</div>
+                                <div>
+                                    <div class="phase-title">Proteção Logística</div>
+                                    <div class="phase-sub">Automação de Checkout via Bipagem</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:20px;">
+                                <span class="text-xs text-muted">Prazo: 30 Dias</span>
+                                <span id="arrow-f2">▼</span>
+                            </div>
+                        </div>
+                        <div class="phase-body" id="body-f2">
+                            <strong>Ação:</strong> Instalação de leitores de código de barras nas estações de embalagem. A etiqueta de envio só é impressa via Bling se o SKU bipado for exatamente o do pedido.
+                            <div class="phase-tags">
+                                <span class="tag" style="background:var(--bg-panel);color:var(--text-muted);">Custo: ~R$ 350 (2 Leitores USB)</span>
+                                <span class="tag" style="background:rgba(52,211,153,0.08);color:var(--accent-green);border:1px solid rgba(52,211,153,0.15);">Impacto: Fim dos envios trocados</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="phase-card">
+                        <div class="phase-header" onclick="togglePhase('f3')">
+                            <div style="display:flex;align-items:center;gap:14px;">
+                                <div class="phase-badge" style="background:rgba(56,189,248,0.12);color:var(--accent-blue);">F3</div>
+                                <div>
+                                    <div class="phase-title">Reestruturação de Equipe</div>
+                                    <div class="phase-sub">Contratação para absorção do gargalo de Segunda</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:20px;">
+                                <span class="text-xs text-muted">Prazo: 60 Dias</span>
+                                <span id="arrow-f3">▼</span>
+                            </div>
+                        </div>
+                        <div class="phase-body" id="body-f3">
+                            <strong>Ação:</strong> Admissão de +2 colaboradores (1 Triagem, 1 Cadastro Avançado). Treinamento focado em precisão, não apenas velocidade.
+                            <div class="phase-tags">
+                                <span class="tag" style="background:var(--bg-panel);color:var(--text-muted);">Custo: Folha Salarial (+2)</span>
+                                <span class="tag" style="background:rgba(52,211,153,0.08);color:var(--accent-green);border:1px solid rgba(52,211,153,0.15);">Impacto: Escala para 800 ped/dia</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: FINANCEIRO ===== -->
+            <div id="tab-financeiro" class="tab-content">
+                <div class="section-title">Projeção de Recuperação de Margem (12 Meses)</div>
+                <div class="section-sub">Simulação do impacto direto na base aplicando as soluções do Roadmap.</div>
+
+                <div class="grid-3 mb-6">
+                    <div class="scenario-card">
+                        <div class="scenario-name">Cenário Conservador</div>
+                        <div class="scenario-desc">Apenas padronização de SKU e melhoria em anúncios.</div>
+                        <div class="scenario-pct" style="color:var(--text-secondary);">-35%</div>
+                        <div class="scenario-value">+ R$ 42.000 / ano recuperados</div>
+                    </div>
+                    <div class="scenario-card featured">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <div class="scenario-name" style="color:var(--accent-blue);">Cenário Realista</div>
+                            <span class="badge badge-ok">Alvo</span>
+                        </div>
+                        <div class="scenario-desc">Padronização + Leitores de Código de Barras (Bipagem).</div>
+                        <div class="scenario-pct" style="color:var(--text-primary);">-65%</div>
+                        <div class="scenario-value">+ R$ 78.500 / ano recuperados</div>
+                    </div>
+                    <div class="scenario-card">
+                        <div class="scenario-name" style="color:var(--accent-green);">Cenário Agressivo</div>
+                        <div class="scenario-desc">Todas as ações + Contratação da equipe de Qualidade.</div>
+                        <div class="scenario-pct" style="color:var(--accent-green);">-92%</div>
+                        <div class="scenario-value">+ R$ 110.000 / ano recuperados</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:20px;">
+                    <div class="font-bold mb-2 flex gap-2 items-center"><span>🧮</span> Payback do Projeto de Intervenção</div>
+                    <div class="text-sm" style="color:var(--text-secondary);line-height:1.7;">O investimento em tecnologia (Leitores, treinamento ERP) é inferior a R$ 1.500,00 em parcela única. Com base no vazamento financeiro mapeado, o projeto se paga em <strong style="color:var(--accent-green)">menos de 14 dias operacionais</strong> apenas com a mitigação do erro de expedição cruzada.</div>
+                </div>
+            </div>
+
+            <!-- ===== TAB: CONFIG ===== -->
+            <div id="tab-config" class="tab-content">
+                <div class="section-title">⚙️ Configurar Fonte de Dados</div>
+                <div class="section-sub">Conecte à API do Bling ou faça upload manual de CSV exportado.</div>
+
+                <div class="grid-2" style="align-items:start;">
+
+                    <!-- API BLING -->
+                    <div class="config-panel">
+                        <div class="config-title">🔌 Integração via API do Bling (V3)</div>
+                        <div class="config-desc">
+                            Conecte diretamente ao seu ERP Bling usando um token de acesso. Os dados de devoluções (NF-e entrada) serão importados automaticamente.<br><br>
+                            <strong>Como obter o token:</strong> Bling → Configurações → API → Gerar Token de Acesso (V3).
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">🌐 URL do Proxy (Cloudflare Worker)</label>
+                            <input type="text" id="proxyUrl" class="form-input" placeholder="https://bling-proxy.SEU-USUARIO.workers.dev">
+                            <div style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted);margin-top:5px;">
+                                Não tem ainda? Siga o guia no arquivo <strong style="color:var(--accent-blue);">bling-proxy-worker.js</strong> — leva ~3 minutos no Cloudflare (gratuito).
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Token de Acesso Bling (V3)</label>
+                            <input type="password" id="blingToken" class="form-input" placeholder="eyJ0eXAiOiJKV1Qi...">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Data Inicial</label>
+                                <input type="date" id="dateFrom" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Data Final</label>
+                                <input type="date" id="dateTo" class="form-input">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Nota a Importar</label>
+                            <select id="nfType" class="form-input">
+                                <option value="entrada">Notas de Entrada (Devoluções / Compras)</option>
+                                <option value="saida">Notas de Saída (Vendas)</option>
+                                <option value="ambos">Ambos</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">SKUs Genéricos a Isolar (separados por vírgula)</label>
+                            <input type="text" id="genericSkus" class="form-input" value="ND, oculos, corrente, borracha, mascara, bocharra" placeholder="ND, oculos, corrente...">
+                        </div>
+
+                        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="fetchBlingData()" id="fetchBtn">
+                            🔄 Importar Dados do Bling
+                        </button>
+
+                        <div id="fetchStatus" style="margin-top:12px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);display:none;"></div>
+                    </div>
+
+                    <!-- CSV UPLOAD -->
+                    <div>
+                        <div class="config-panel">
+                            <div class="config-title">📁 Importar via CSV / Excel</div>
+                            <div class="config-desc">
+                                Exporte o relatório de notas do Bling em CSV e faça upload abaixo. O sistema detecta automaticamente as colunas e isola SKUs genéricos.<br><br>
+                                <strong>Colunas esperadas:</strong> Data, SKU (Código), Descrição, Quantidade, Valor Unitário, Categoria (opcional).
+                            </div>
+
+                            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('csvFile').click()"
+                                ondragover="event.preventDefault();this.classList.add('drag-over')"
+                                ondragleave="this.classList.remove('drag-over')"
+                                ondrop="handleDrop(event)">
+                                <div class="upload-icon">📂</div>
+                                <div class="upload-title">Clique ou arraste o arquivo aqui</div>
+                                <div class="upload-sub">Suporta .CSV, .TXT — separador vírgula ou ponto-e-vírgula</div>
+                                <input type="file" id="csvFile" accept=".csv,.txt" style="display:none;" onchange="handleFileUpload(event)">
+                            </div>
+
+                            <div id="csvStatus" style="margin-top:12px;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);display:none;"></div>
+                        </div>
+
+                        <div class="config-panel" style="margin-top:16px;">
+                            <div class="config-title">🧪 Carregar Dados de Exemplo</div>
+                            <div class="config-desc">Carrega os dados embutidos originais para visualização e teste do sistema.</div>
+                            <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="loadSampleData()">
+                                📊 Carregar Dados de Demonstração
+                            </button>
+                        </div>
+
+                        <div class="config-panel" style="margin-top:16px;border-color:rgba(244,63,94,0.15);">
+                            <div class="config-title text-red">🗑️ Limpar Dados</div>
+                            <div class="config-desc">Remove todos os dados carregados e retorna ao estado inicial.</div>
+                            <button class="btn btn-danger" style="width:100%;justify-content:center;" onclick="clearData()">
+                                Limpar Todos os Dados
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </main>
+</div>
+
+<script>
+// ============================================================
+// ESTADO GLOBAL
+// ============================================================
+let validData = [];
+let quarantineData = [];
+let matrixSort = { col: 'value', dir: 'desc' };
+let charts = {};
+
+// SKUs genéricos padrão
+const DEFAULT_GENERIC = ['nd', 'oculos', 'corrente', 'borracha', 'mascara', 'bocharra', 'óculos'];
+
+// ============================================================
+// DADOS DE EXEMPLO (do relatório original)
+// ============================================================
+const SAMPLE_DATA = [
+    { date: '2026-02-06', sku: '30403', qty: 1, value: 134.47, desc: 'MAQ VID ELET C/M TRAS VERONA GII 93/96 E', category: 'Componentes' },
+    { date: '2026-02-06', sku: '37145', qty: 1, value: 69.48, desc: 'PB S/FRISO GOL/VOY/PAR...95/SAV...97', category: 'Borrachas' },
+    { date: '2026-02-06', sku: '40817', qty: 1, value: 31.31, desc: 'SUPORTE VID VECTRA 4 PTS DIANT ESQ', category: 'Mecânicos' },
+    { date: '2026-02-06', sku: '30436', qty: 1, value: 14.21, desc: 'MAC EXT S/C DI/TRA FIESTA 96/07 2/4PTS D', category: 'Componentes' },
+    { date: '2026-02-06', sku: '70294', qty: 1, value: 32.37, desc: 'FECH INT PTA-MALA C/ CAPA PROTETORA', category: 'Componentes' },
+    { date: '2026-02-06', sku: '30578', qty: 1, value: 41.82, desc: 'MAC INT DIANT/TRAS FIESTA D', category: 'Componentes' },
+    { date: '2026-02-06', sku: '38828', qty: 1, value: 417.09, desc: 'BORRACHA PARABRISA CAM VERTIS', category: 'Borrachas' },
+    { date: '2026-02-06', sku: '11731', qty: 1, value: 160.03, desc: 'FECH DO PORTA MALA ELET RENAULT KWID APÓS 17', category: 'Componentes' },
+    { date: '2026-02-06', sku: '42308', qty: 1, value: 280.92, desc: 'TRV VOLANTE C/P MONZA GI Fase II 1991-1996', category: 'Componentes' },
+    { date: '2026-02-06', sku: '39922', qty: 1, value: 629.61, desc: 'PB MINI-ONIBUS VOLARE A8 C/ 5675MM', category: 'Componentes' },
+    { date: '2026-02-06', sku: '91381', qty: 1, value: 162.93, desc: 'MOT MAQ ELET 10 DENTES 12V E', category: 'Componentes' },
+    { date: '2026-02-06', sku: '99056', qty: 1, value: 92.71, desc: 'AMORT TPA TRAS S/LIMP BONANZA AP 68', category: 'Componentes' },
+    { date: '2026-02-06', sku: '53001', qty: 2, value: 70.47, desc: 'PIVO SUSP PEUGEOT 106 AP 91 D/E', category: 'Componentes' },
+    { date: '2026-02-06', sku: '16135', qty: 1, value: 126.10, desc: 'CIL PTA-MALAS C/C PEUGEOT 206 AP MAI/08', category: 'Componentes' },
+    { date: '2026-02-06', sku: '15143', qty: 1, value: 137.64, desc: 'MIOLO PORTA DIANT CERATO 2006 até 2009', category: 'Componentes' },
+    { date: '2026-02-06', sku: '60647', qty: 2, value: 99.98, desc: 'DOB PTA PQ CP FB FURGAO VW/GM', category: 'Componentes' },
+    { date: '2026-02-06', sku: '37971', qty: 2, value: 107.96, desc: 'BORR. PTA DIANT/TRAS.GM TRACKER APÓS 01', category: 'Componentes' },
+    { date: '2026-01-30', sku: '60979', qty: 1, value: 321.85, desc: 'FECH PTA TRAS ELET TEMPRA/TIPO E', category: 'Componentes' },
+    { date: '2026-01-30', sku: '37013', qty: 1, value: 388.48, desc: 'PTA BAIXA C/25 M (ACAB.BORR)', category: 'Componentes' },
+    { date: '2026-01-30', sku: '39860', qty: 1, value: 100.45, desc: 'PTA DIANT E HONDA CIVIC 07/10', category: 'Componentes' },
+    { date: '2026-01-30', sku: '22787', qty: 1, value: 97.89, desc: 'CABO ABERT DO CAPO S/MAC VW TIGUAN GI 08A15', category: 'Correias' },
+    { date: '2026-01-30', sku: 'SPP1662', qty: 1, value: 117.23, desc: 'Kit Maçaneta Interna Suporte Espelho Gol G3', category: 'Fechaduras' },
+    { date: '2026-01-30', sku: '42914', qty: 1, value: 111.34, desc: 'CIL C/CHAV TPA MALAS P/ FECH ELE COBALT ONIX', category: 'Componentes' },
+    { date: '2026-01-30', sku: '22593', qty: 1, value: 78.71, desc: 'FECH INT PT MALA MEC FOX AP 09', category: 'Componentes' },
+    { date: '2026-01-30', sku: '11731', qty: 1, value: 160.03, desc: 'FECH DO PORTA MALA ELET RENAULT KWID APÓS 17', category: 'Componentes' },
+    { date: '2026-01-23', sku: '96233', qty: 4, value: 76.14, desc: 'AMORT TPA BAGAG/PACOTES ONIBUS MB O-400', category: 'Componentes' },
+    { date: '2026-01-23', sku: '20415', qty: 1, value: 196.49, desc: 'MAQ VID MEC CAM VW ATE 90 - E', category: 'Componentes' },
+    { date: '2026-01-23', sku: '39121', qty: 1, value: 111.11, desc: 'PEST.UNO/PREM/ELBA DIANT/traseira E/D (JG)', category: 'Componentes' },
+    { date: '2026-01-23', sku: '39934', qty: 1, value: 118.91, desc: 'BORRACH PTA DIANT/TRAS SANTA FE / VELOSTER', category: 'Componentes' },
+    { date: '2026-01-23', sku: '37392', qty: 2, value: 149.19, desc: 'JG PTA KOMBI 75/97(DIANT/MEIO/MALA)', category: 'Componentes' },
+    { date: '2026-01-23', sku: '91211', qty: 1, value: 240.76, desc: 'MOTOR P/MAQ VIDR DIANT F.BOSCH 6PIN HB20 AP19', category: 'Mecânicos' },
+    { date: '2026-01-16', sku: '22993', qty: 4, value: 184.82, desc: 'T DIR C/C S/P ELET WORKER/DELI', category: 'Componentes' },
+    { date: '2026-01-16', sku: '39536', qty: 1, value: 157.12, desc: 'PEST.EXTERNA VOLVO FH/NH/FM - DIREITA', category: 'Componentes' },
+    { date: '2026-01-16', sku: '30521', qty: 1, value: 156.85, desc: 'FECH INT PTA F 1000/4000 CAM 93/99 - E', category: 'Componentes' },
+    { date: '2026-01-16', sku: '39456', qty: 1, value: 152.49, desc: 'TETO SOLAR SCANIA SERIE IV', category: 'Componentes' },
+    { date: '2026-01-16', sku: '37392', qty: 1, value: 149.19, desc: 'JG PTA KOMBI 75/97(DIANT/MEIO/MALA)', category: 'Componentes' },
+    { date: '2026-01-16', sku: '11731', qty: 1, value: 160.03, desc: 'FECH DO PORTA MALA ELET RENAULT KWID APÓS 17', category: 'Componentes' },
+    { date: '2026-01-16', sku: '40906', qty: 1, value: 121.65, desc: 'MAQ VID ELET TRAS S/M ASTRA 4 PTS - D', category: 'Componentes' },
+    { date: '2026-01-16', sku: '31264', qty: 1, value: 121.03, desc: 'LIMITADOR PORTA DIANT KA / 08 D/E', category: 'Componentes' },
+    { date: '2026-01-09', sku: '39268', qty: 3, value: 150.08, desc: 'JAN.LATERAL(PORTA CORRER) SPRINTER', category: 'Componentes' },
+    { date: '2026-01-09', sku: '99501', qty: 1, value: 118.51, desc: 'AMORT RECLI POLT CAIO INDUSCAR', category: 'Componentes' },
+    { date: '2026-01-09', sku: 'SPP0253', qty: 1, value: 82.76, desc: 'SPP0253', category: 'Componentes' },
+    { date: '2026-01-09', sku: '90681', qty: 1, value: 215.36, desc: 'MOLD C/TC VD EL DI E PALIO QDP', category: 'Componentes' },
+    // ND / genéricos
+    { date: '2026-02-06', sku: 'oculos', qty: 10, value: 6.05, desc: 'oculos', category: 'Genérico' },
+    { date: '2026-02-06', sku: 'oculos', qty: 20, value: 6.05, desc: 'oculos', category: 'Genérico' },
+    { date: '2026-02-06', sku: 'oculos', qty: 1, value: 28.77, desc: 'oculos', category: 'Genérico' },
+    { date: '2026-01-30', sku: 'oculos', qty: 4, value: 28.77, desc: 'oculos', category: 'Genérico' },
+    { date: '2026-01-30', sku: 'corrente', qty: 2, value: 64.80, desc: 'corrente', category: 'Genérico' },
+    { date: '2026-01-23', sku: 'oculos', qty: 30, value: 28.77, desc: 'oculos', category: 'Genérico' },
+    { date: '2026-01-16', sku: 'ND', qty: 1, value: 0.00, desc: 'ND', category: 'Genérico' },
+    { date: '2026-01-16', sku: 'bocharra', qty: 1, value: 27.30, desc: 'bocharra', category: 'Genérico' },
+    { date: '2026-01-16', sku: 'mascara', qty: 1, value: 12.30, desc: 'mascara', category: 'Genérico' },
+    { date: '2026-01-09', sku: 'OCULOS', qty: 6, value: 28.77, desc: 'OCULOS', category: 'Genérico' },
+];
+
+// ============================================================
+// NAV & TABS
+// ============================================================
+const PAGE_TITLES = {
+    'dashboard': 'Visão Executiva Geral',
+    'nd': 'Crise de Dados — Quarentena ND',
+    'matrix': 'Matriz Consolidada de Devoluções',
+    'volume': 'Gargalos de Volume & Capacidade',
+    'team': 'Arquitetura e Escalonamento de Equipe',
+    'bling': 'Inteligência Bling (ERP)',
+    'roadmap': 'Roadmap Estratégico',
+    'financeiro': 'Projeções Financeiras & ROI',
+    'config': 'Configurar Fonte de Dados',
+};
+
+function switchToTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    const tab = document.getElementById('tab-' + id);
+    if (tab) tab.classList.add('active');
+    if (btn) btn.classList.add('active');
+    else {
+        document.querySelectorAll('.nav-item').forEach(b => {
+            if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'")) b.classList.add('active');
+        });
+    }
+    document.getElementById('pageTitle').textContent = PAGE_TITLES[id] || '';
+
+    if (id === 'volume') initVolumeChart();
+    if (id === 'bling') updateBlingStatus();
+}
+
+// ============================================================
+// PROCESSAR DADOS
+// ============================================================
+function getGenericList() {
+    const raw = document.getElementById('genericSkus')?.value || '';
+    return raw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+}
+
+function processDataset(rawData) {
+    const generics = getGenericList();
+    validData = rawData.filter(item => !generics.includes(item.sku.toLowerCase()));
+    quarantineData = rawData.filter(item => generics.includes(item.sku.toLowerCase()));
+    updateAllUI();
+}
+
+function updateAllUI() {
+    updateKPIs();
+    updateSynopsis();
+    renderNDTable();
+    renderMatrix();
+    initDashboardCharts();
+    updateSourceBadge('live');
+    updateBlingStatus();
+    document.getElementById('lastSync').textContent = 'Última sync: ' + new Date().toLocaleTimeString('pt-BR');
+}
+
+// ============================================================
+// KPIs
+// ============================================================
+function fmt(v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
+
+function updateKPIs() {
+    const loss = validData.reduce((a, i) => a + i.value, 0);
+    const ndLoss = quarantineData.reduce((a, i) => a + i.value, 0);
+    const totalQty = validData.reduce((a, i) => a + i.qty, 0);
+    const ticket = totalQty > 0 ? loss / totalQty : 0;
+
+    document.getElementById('kpiLoss').textContent = fmt(loss);
+    document.getElementById('kpiNd').textContent = fmt(ndLoss);
+    document.getElementById('kpiTicket').textContent = fmt(ticket);
+    document.getElementById('kpiCount').textContent = validData.length;
+    document.getElementById('ndCount').textContent = quarantineData.length + ' itens';
+}
+
+function updateSynopsis() {
+    const total = validData.length + quarantineData.length;
+    const ndPct = total > 0 ? Math.round((quarantineData.length / total) * 100) : 0;
+    const loss = validData.reduce((a, i) => a + i.value, 0);
+    document.getElementById('synopsisText').innerHTML =
+        `A análise revela um sangramento financeiro concentrado na <strong>qualidade dos dados de entrada</strong>. 
+        ${ndPct}% dos registros (${quarantineData.length} itens) foram isolados em quarentena por falta de SKU padronizado. 
+        A base auditada totaliza <strong>R$ ${fmt(loss)}</strong> em devoluções rastreáveis. 
+        O volume de segunda-feira supera a capacidade da equipe em <strong>125%</strong>, gerando efeito cascata de erros de separação.`;
+}
+
+// ============================================================
+// TABELA ND
+// ============================================================
+function renderNDTable() {
+    const tbody = document.getElementById('ndTableBody');
+    if (!quarantineData.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum SKU genérico detectado.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = quarantineData.map(item => `
+        <tr>
+            <td class="font-mono">${item.date}</td>
+            <td style="color:var(--accent-red);font-weight:700;font-family:var(--font-mono);">"${item.sku}"</td>
+            <td style="color:var(--text-secondary);">${item.desc}</td>
+            <td style="text-align:center;color:var(--text-primary);">${item.qty}</td>
+            <td style="font-family:var(--font-mono);color:var(--accent-amber);">R$ ${item.value.toFixed(2)}</td>
+            <td><span class="badge badge-nd">Falta de Padrão</span></td>
+        </tr>`).join('');
+}
+
+// ============================================================
+// MATRIZ DE SKUs
+// ============================================================
+function sortMatrix(col) {
+    matrixSort = matrixSort.col === col
+        ? { col, dir: matrixSort.dir === 'asc' ? 'desc' : 'asc' }
+        : { col, dir: 'desc' };
+    renderMatrix();
+}
+
+function renderMatrix() {
+    const search = (document.getElementById('searchSku')?.value || '').toLowerCase();
+    let data = validData.filter(i =>
+        i.sku.toLowerCase().includes(search) ||
+        i.category.toLowerCase().includes(search) ||
+        i.desc.toLowerCase().includes(search)
+    );
+
+    data.sort((a, b) => {
+        let va = a[matrixSort.col], vb = b[matrixSort.col];
+        if (matrixSort.col === 'value' || matrixSort.col === 'qty') {
+            return matrixSort.dir === 'asc' ? va - vb : vb - va;
+        }
+        return matrixSort.dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+    });
+
+    document.getElementById('matrixCount').textContent = data.length;
+    const tbody = document.getElementById('matrixBody');
+    if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Nenhum registro encontrado.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = data.map(item => {
+        const g = item.value > 100 ? ['badge-critical', 'Crítico'] : item.value > 50 ? ['badge-warn', 'Atenção'] : ['badge-ok', 'Monitorar'];
+        return `<tr>
+            <td style="font-family:var(--font-mono);color:var(--accent-blue);font-weight:700;">${item.sku}</td>
+            <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${item.desc}">${item.desc}</td>
+            <td style="font-family:var(--font-mono);">${item.date}</td>
+            <td><span class="badge badge-ok" style="font-size:9px;">${item.category}</span></td>
+            <td style="text-align:center;font-weight:700;">${item.qty}</td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--text-primary);">R$ ${item.value.toFixed(2)}</td>
+            <td><span class="badge ${g[0]}">${g[1]}</span></td>
+        </tr>`;
+    }).join('');
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function destroyChart(id) {
+    if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function initDashboardCharts() {
+    if (!validData.length) {
+        document.getElementById('donutEmpty').style.display = 'flex';
+        return;
+    }
+    document.getElementById('donutEmpty').style.display = 'none';
+
+    // Donut — por categoria
+    const catMap = {};
+    validData.forEach(i => { catMap[i.category] = (catMap[i.category] || 0) + i.value; });
+
+    destroyChart('donut');
+    const ctxD = document.getElementById('chartDonut').getContext('2d');
+    charts.donut = new Chart(ctxD, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(catMap),
+            datasets: [{
+                data: Object.values(catMap),
+                backgroundColor: ['#38bdf8','#f43f5e','#34d399','#fbbf24','#a78bfa','#fb923c'],
+                borderWidth: 2,
+                borderColor: '#0f1520',
+                hoverOffset: 12
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, family: "'JetBrains Mono'" }, color: '#6b7d96' } },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const v = ctx.raw;
+                            const total = ctx.chart._metasets[0].total;
+                            return ` R$ ${v.toFixed(2)} (${Math.round(v/total*100)}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Bar — top 10
+    const top = [...validData].sort((a,b) => b.value - a.value).slice(0, 10);
+
+    destroyChart('topSkus');
+    const ctxT = document.getElementById('chartTopSkus').getContext('2d');
+    charts.topSkus = new Chart(ctxT, {
+        type: 'bar',
+        data: {
+            labels: top.map(i => i.sku),
+            datasets: [{
+                label: 'Impacto (R$)',
+                data: top.map(i => i.value),
+                backgroundColor: top.map(i => i.value > 200 ? '#f43f5e' : i.value > 100 ? '#fbbf24' : '#38bdf8'),
+                borderRadius: 4,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.04)' }, beginAtZero: true, ticks: { color: '#6b7d96', font: { size: 10 } } },
+                x: { grid: { display: false }, ticks: { color: '#6b7d96', font: { size: 10 } } }
+            }
+        }
+    });
+}
+
+function initVolumeChart() {
+    destroyChart('volume');
+    const ctx = document.getElementById('chartVolume').getContext('2d');
+    charts.volume = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'],
+            datasets: [
+                {
+                    label: 'Demanda Real (Pedidos)',
+                    data: [450, 150, 145, 155, 140],
+                    borderColor: '#38bdf8',
+                    backgroundColor: 'rgba(56,189,248,0.06)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#38bdf8',
+                    pointRadius: 4,
+                },
+                {
+                    label: 'Capacidade (2 Pessoas)',
+                    data: [200, 200, 200, 200, 200],
+                    borderColor: '#34d399',
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointRadius: 0,
+                    fill: false,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { tooltip: { mode: 'index', intersect: false }, legend: { labels: { color: '#6b7d96', font: { size: 10 } } } },
+            scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.04)' }, beginAtZero: true, max: 500, ticks: { color: '#6b7d96' } },
+                x: { grid: { display: false }, ticks: { color: '#6b7d96' } }
+            }
+        }
+    });
+}
+
+// ============================================================
+// FONTE DE DADOS: API BLING
+// ============================================================
+// Chamada ao Bling VIA proxy Worker (evita CORS)
+async function callBling(endpoint) {
+    const proxyUrl = document.getElementById('proxyUrl').value.trim().replace(/\/$/, '');
+    const token = document.getElementById('blingToken').value.trim();
+
+    if (!proxyUrl) throw new Error('URL do Proxy não configurada. Cole a URL do seu Cloudflare Worker no campo acima.');
+    if (!token)    throw new Error('Token do Bling não informado.');
+
+    const res = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, endpoint })
+    });
+
+    let json;
+    try { json = await res.json(); } catch {
+        throw new Error('Resposta inválida do proxy (status ' + res.status + '). Verifique se o Worker foi salvo corretamente.');
+    }
+
+    if (!res.ok) {
+        throw new Error(json.error || 'Erro ' + res.status + ' no proxy.');
+    }
+
+    return json;
+}
+
+async function fetchBlingData() {
+    const token    = document.getElementById('blingToken').value.trim();
+    const proxyUrl = document.getElementById('proxyUrl').value.trim();
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo   = document.getElementById('dateTo').value;
+
+    if (!proxyUrl) {
+        setFetchStatus('⚠️ Informe a URL do Proxy (Cloudflare Worker) antes de importar.', 'amber');
+        return;
+    }
+    if (!token) {
+        setFetchStatus('⚠️ Informe o token de acesso do Bling.', 'amber');
+        return;
+    }
+
+    const btn = document.getElementById('fetchBtn');
+    btn.innerHTML = '<span class="spinner"></span> Importando...';
+    btn.disabled = true;
+    setFetchStatus('🔄 Conectando ao proxy...', 'blue');
+
+    try {
+        let params = 'pagina=1&limite=100&situacao=6';
+        if (dateFrom) params += '&dataInicial=' + dateFrom;
+        if (dateTo)   params += '&dataFinal='   + dateTo;
+
+        const tipo = document.getElementById('nfType').value;
+        const endpoints = [];
+        if (tipo === 'entrada' || tipo === 'ambos') endpoints.push('notasfiscais?tipoNota=E&' + params);
+        if (tipo === 'saida'   || tipo === 'ambos') endpoints.push('notasfiscais?tipoNota=S&' + params);
+
+        const allItems = [];
+
+        for (const ep of endpoints) {
+            setFetchStatus('🔄 Buscando notas: ' + ep.split('?')[0] + '...', 'blue');
+            const json  = await callBling(ep);
+            const notas = json.data || [];
+            setFetchStatus('📋 ' + notas.length + ' notas encontradas. Buscando itens...', 'blue');
+
+            for (let i = 0; i < Math.min(notas.length, 50); i++) {
+                const nota = notas[i];
+                setFetchStatus('📦 Processando nota ' + (i + 1) + ' de ' + Math.min(notas.length, 50) + '...', 'blue');
+                try {
+                    const det   = await callBling('notasfiscais/' + nota.id);
+                    const itens = det.data?.itens || [];
+                    itens.forEach(item => {
+                        allItems.push({
+                            date:     (nota.dataOperacao || nota.data || '').split('T')[0],
+                            sku:      item.codigo      || item.sku  || 'ND',
+                            desc:     item.descricao   || item.nome || '',
+                            qty:      item.quantidade  || 1,
+                            value:    parseFloat(item.valor || item.valorUnitario || 0),
+                            category: item.tipo        || item.categoria || 'Componentes'
+                        });
+                    });
+                } catch (_) { /* ignora erros individuais de nota */ }
+            }
+        }
+
+        if (!allItems.length) {
+            setFetchStatus('⚠️ Nenhum item retornado. Verifique os filtros de data e tipo de nota.', 'amber');
+        } else {
+            processDataset(allItems);
+            setFetchStatus('✅ ' + allItems.length + ' itens importados com sucesso!', 'green');
+            switchToTab('dashboard');
+        }
+
+    } catch (err) {
+        const msg = err.message || String(err);
+        if (msg.includes('Failed to fetch') || err.name === 'TypeError') {
+            setFetchStatus('❌ Não foi possível alcançar o proxy. Verifique se a URL do Worker está correta e o Worker está ativo.', 'red');
+        } else {
+            setFetchStatus('❌ ' + msg, 'red');
+        }
+    } finally {
+        btn.innerHTML = '🔄 Importar Dados do Bling';
+        btn.disabled = false;
+    }
+}
+
+function setFetchStatus(msg, color) {
+    const el = document.getElementById('fetchStatus');
+    el.style.display = 'block';
+    el.style.color = color === 'green' ? 'var(--accent-green)' : color === 'red' ? 'var(--accent-red)' : color === 'amber' ? 'var(--accent-amber)' : 'var(--accent-blue)';
+    el.textContent = msg;
+}
+
+// ============================================================
+// FONTE DE DADOS: CSV
+// ============================================================
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) parseCSVFile(file);
+}
+
+function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (file) parseCSVFile(file);
+}
+
+function parseCSVFile(file) {
+    const status = document.getElementById('csvStatus');
+    status.style.display = 'block';
+    status.style.color = 'var(--accent-blue)';
+    status.textContent = '⏳ Lendo arquivo...';
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const text = e.target.result;
+            const sep = text.includes(';') ? ';' : ',';
+            const lines = text.trim().split(/\r?\n/);
+            const headers = lines[0].split(sep).map(h => h.toLowerCase().trim().replace(/"/g, ''));
+
+            // Mapeamento flexível de colunas
+            const colMap = {};
+            const maps = {
+                date: ['data', 'date', 'data operação', 'data operacao', 'data_operacao'],
+                sku: ['sku', 'código', 'codigo', 'code', 'cod', 'ref', 'referencia', 'referência'],
+                desc: ['descrição', 'descricao', 'description', 'desc', 'nome', 'name', 'produto'],
+                qty: ['qtd', 'quantidade', 'qty', 'quantity', 'quant'],
+                value: ['valor', 'value', 'preço', 'preco', 'price', 'vlr', 'valor unitario', 'valor unitário'],
+                category: ['categoria', 'category', 'tipo', 'type', 'grupo']
+            };
+
+            Object.entries(maps).forEach(([key, aliases]) => {
+                for (const alias of aliases) {
+                    const idx = headers.findIndex(h => h.includes(alias));
+                    if (idx >= 0) { colMap[key] = idx; break; }
+                }
+            });
+
+            if (colMap.sku === undefined && colMap.desc === undefined) {
+                throw new Error('Colunas SKU/Código e Descrição não encontradas. Verifique o arquivo.');
+            }
+
+            const items = [];
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(sep).map(c => c.replace(/"/g, '').trim());
+                if (cols.length < 2) continue;
+
+                const get = (key, fallback = '') => colMap[key] !== undefined ? (cols[colMap[key]] || fallback) : fallback;
+
+                const rawVal = get('value', '0').replace(/[R$\s.]/g, '').replace(',', '.');
+                const val = parseFloat(rawVal) || 0;
+
+                items.push({
+                    date: get('date', new Date().toISOString().split('T')[0]),
+                    sku: get('sku') || get('desc').split(' ')[0] || 'ND',
+                    desc: get('desc', 'Sem descrição'),
+                    qty: parseInt(get('qty', '1')) || 1,
+                    value: val,
+                    category: get('category', 'Componentes')
+                });
+            }
+
+            processDataset(items);
+            status.style.color = 'var(--accent-green)';
+            status.textContent = '✅ ' + items.length + ' registros importados com sucesso!';
+            switchToTab('dashboard');
+        } catch (err) {
+            status.style.color = 'var(--accent-red)';
+            status.textContent = '❌ Erro: ' + err.message;
+        }
+    };
+    reader.readAsText(file, 'utf-8');
+}
+
+// ============================================================
+// DADOS DE EXEMPLO & CONTROLES
+// ============================================================
+function loadSampleData() {
+    processDataset(SAMPLE_DATA);
+    switchToTab('dashboard');
+}
+
+function clearData() {
+    validData = [];
+    quarantineData = [];
+    ['donut','topSkus','volume'].forEach(destroyChart);
+    document.getElementById('kpiLoss').textContent = '—';
+    document.getElementById('kpiNd').textContent = '—';
+    document.getElementById('kpiTicket').textContent = '—';
+    document.getElementById('kpiCount').textContent = '—';
+    document.getElementById('matrixCount').textContent = '—';
+    document.getElementById('ndCount').textContent = '0 itens';
+    document.getElementById('ndTableBody').innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum dado carregado.</td></tr>';
+    document.getElementById('matrixBody').innerHTML = '<tr><td colspan="7" class="empty-state">Nenhum dado carregado.</td></tr>';
+    document.getElementById('synopsisText').textContent = 'Carregue dados via API do Bling ou CSV para gerar a síntese automática.';
+    document.getElementById('lastSync').textContent = 'Aguardando sincronização...';
+    updateSourceBadge('offline');
+}
+
+function refreshData() {
+    const token = document.getElementById('blingToken')?.value?.trim();
+    if (token && validData.length > 0) {
+        fetchBlingData();
+    } else if (validData.length > 0) {
+        updateAllUI();
+    } else {
+        switchToTab('config');
+    }
+}
+
+// ============================================================
+// STATUS BADGES
+// ============================================================
+function updateSourceBadge(state) {
+    const el = document.getElementById('sourceBadge');
+    const txt = document.getElementById('sourceBadgeText');
+    el.className = 'data-source-badge';
+    if (state === 'live') {
+        el.classList.add('badge-live');
+        txt.textContent = 'Dados carregados ✓';
+    } else if (state === 'loading') {
+        el.classList.add('badge-loading');
+        txt.textContent = 'Sincronizando...';
+    } else {
+        el.classList.add('badge-offline');
+        txt.textContent = 'Sem dados — Configurar';
+    }
+}
+
+function updateBlingStatus() {
+    const token = document.getElementById('blingToken')?.value?.trim();
+    const el = document.getElementById('blingStatus');
+    if (!el) return;
+    if (token) {
+        el.innerHTML = '<span style="color:var(--accent-green);">✅ Token configurado. Pronto para importar dados do Bling.</span>';
+    } else {
+        el.innerHTML = 'Token não configurado. Vá em <strong>Configurar Fonte de Dados</strong> para conectar.';
+    }
+}
+
+// ============================================================
+// ACCORDION
+// ============================================================
+function togglePhase(id) {
+    const body = document.getElementById('body-' + id);
+    const arrow = document.getElementById('arrow-' + id);
+    if (body.style.display === 'block') {
+        body.style.display = 'none';
+        if (arrow) arrow.textContent = '▼';
+    } else {
+        body.style.display = 'block';
+        if (arrow) arrow.textContent = '▲';
+    }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = () => {
+    // Datas padrão: últimos 60 dias
+    const today = new Date();
+    const from = new Date(today); from.setDate(from.getDate() - 60);
+    document.getElementById('dateTo').value = today.toISOString().split('T')[0];
+    document.getElementById('dateFrom').value = from.toISOString().split('T')[0];
+
+    // Inicia volume chart no render da tab
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+};
+</script>
+</body>
+</html>
